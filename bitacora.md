@@ -794,6 +794,19 @@ original se omitió a partir de 10.000 por su crecimiento. Los tiempos son
 orientativos y pueden variar según el equipo, el generador aleatorio y la carga
 del proceso.
 
+### Complejidad de las funciones de clientes y productos por ciudad
+
+Sea `n` la cantidad de ventas, `c` la cantidad de clientes distintos, `r` la
+cantidad de clientes recurrentes, `u` la cantidad de ciudades distintas y `q`
+la cantidad de pares ciudad-producto distintos. Las operaciones de `Map` se
+consideran de tiempo esperado O(1).
+
+| Función | Tiempo | Espacio adicional | Justificación |
+|---|---|---|---|
+| `primerClienteUnico` | O(n) esperado | O(c) | Cuenta frecuencias en un recorrido y busca el primer cliente con frecuencia uno en un segundo; ambos recorridos suman O(n). |
+| `productoEstrellaPorCiudad` | O(n) esperado | O(q + u), hasta O(n) | Cuenta pares ciudad-producto y luego recorre sus categorías para elegir el más frecuente; conserva los conteos y el resultado por ciudad. |
+| `comprasPorCliente` | O(n) esperado | O(c + r), hasta O(n) | Cuenta clientes en un recorrido y recorre las c entradas del mapa para crear la lista de recurrentes. |
+
 ## MiniReto 10 · Combos de regalo del catálogo
 
 ### Entender el problema
@@ -859,4 +872,3 @@ Se probaron los valores solicitados con el catálogo actual:
 | 87.000 | Origen Huila 500 g (42.000) + Origen Sierra 500 g (45.000). |
 | 61.000 | Origen Nariño 250 g (26.000) + Taza de cerámica (35.000). |
 | 1.000 | `null`, no hay combinación. |
-

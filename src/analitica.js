@@ -330,6 +330,82 @@ function comprasPorCliente(ventas){
         recurrentes
     }
 }
+
+function productoEstrellaPorCiudad(ventas) {
+    if (!Array.isArray(ventas)) {
+        return {};
+    }
+
+    // Map<ciudad, Map<producto, apariciones>>
+    const conteoPorCiudad = new Map();
+
+    //Contar apariciones de cada producto dentro de su ciudad
+    for (const venta of ventas) {
+        const ciudad = normalizarTexto(venta.ciudad)
+        const producto = normalizarTexto(venta.producto)
+        if (!ciudad || !producto) continue;
+
+        if (!conteoPorCiudad.has(ciudad)) {
+            conteoPorCiudad.set(ciudad, new Map());
+        }
+
+        const conteoProductos = conteoPorCiudad.get(ciudad);
+        conteoProductos.set(producto, (conteoProductos.get(producto) ?? 0) + 1);
+    }
+
+    //Obtener el producto más frecuente (estrella) de cada ciudad
+    const estrellaPorCiudad = {};
+
+    for (const [ciudad, conteoProductos] of conteoPorCiudad.entries()) {
+        let productoEstrella = null;
+        let maxApariciones = 0;
+
+        for (const [producto, apariciones] of conteoProductos.entries()) {
+            if (apariciones > maxApariciones) {
+                maxApariciones = apariciones;
+                productoEstrella = producto;
+            }
+        }
+
+        estrellaPorCiudad[ciudad] = {
+            producto: productoEstrella,
+            apariciones: maxApariciones,
+        };
+    }
+
+    return estrellaPorCiudad;
+}
+
+function primerClienteUnico(ventas){
+     if (!Array.isArray(ventas)) {
+        return null
+    }
+    const frecuencias = new Map()
+
+    for (const venta of ventas){
+        const cliente = normalizarTexto(venta.cliente)
+        if(!cliente) continue
+
+        frecuencias.set(cliente, (frecuencias.get(cliente) ?? 0) + 1)
+    }
+
+    for(const venta of ventas){
+        cliente = normalizarTexto(venta.cliente)
+        if(!cliente) continue
+
+        if(frecuencias.get(cliente) === 1){
+            return cliente
+        }
+    } return null
+}
+
+console.log("Primer Cliente: ", primerClienteUnico(ventas))
+
+
+
+
+
+
 // const resultado = comprasPorCliente(ventas);
 //console.log(resultado);
 // console.log("Compras por cliente (Map):", resultado.comprasPorCliente);

@@ -9,7 +9,28 @@ const catalogo = [
     { producto: "Molino manual", precio: 120000 },
 ]
 
-function comboRegalo(catalogo, valor){
+function comboRegalo(catalogo, valor) {
+    if (!Array.isArray(catalogo) || typeof valor !== "number") {
+        return null;
+    }
+
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            const a = catalogo[i];
+            const b = catalogo[j];
+
+            if ((a?.precio ?? 0) + (b?.precio ?? 0) === valor) {
+                return [a, b];
+            }
+        }
+    }
+    return null;
+}
+
+//26.000 + 35.000 = 61.000
+//console.log(comboRegalo(catalogo, 61000));
+
+function comboRegaloMap(catalogo, valor){
     if(!Array.isArray(catalogo) || typeof valor !== "number" ){
         return null
     }
@@ -25,4 +46,8 @@ function comboRegalo(catalogo, valor){
     return null
 }
 
-module.exports = { catalogo, comboRegalo }
+
+
+module.exports = { catalogo, comboRegalo, comboRegaloMap }
+
+
