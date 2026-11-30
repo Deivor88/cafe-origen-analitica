@@ -794,3 +794,69 @@ original se omitió a partir de 10.000 por su crecimiento. Los tiempos son
 orientativos y pueden variar según el equipo, el generador aleatorio y la carga
 del proceso.
 
+## MiniReto 10 · Combos de regalo del catálogo
+
+### Entender el problema
+
+`comboRegalo(catalogo, valor)` busca dos productos cuyos precios sumen
+exactamente el valor objetivo. Devuelve el primer par encontrado como un
+arreglo de dos productos, o `null` si no existe combinación.
+
+| Aspecto | Definición |
+|---|---|
+| Entrada | Arreglo `catalogo` de productos con `producto` y `precio`, y un valor objetivo numérico. |
+| Salida | Arreglo `[productoA, productoB]` si hay combinación; `null` si no la hay. |
+| Restricciones | Los productos se eligen de posiciones distintas. La función no modifica el catálogo y devuelve el primer par que encuentre. |
+| Entrada inválida | Si `catalogo` no es un arreglo o `valor` no es numérico, devuelve `null`. |
+
+### Versión inicial: comparar todos los pares
+
+La búsqueda directa usa dos ciclos: cada producto se compara con los que vienen
+después. Esto evita repetir A–B como B–A, pero revisa hasta `n * (n - 1) / 2`
+parejas, por lo que su tiempo es O(n²). En el peor caso, guardar todas las
+coincidencias también requiere O(n²) espacio.
+
+```
+PARA i desde 0 hasta n - 1
+  PARA j desde i + 1 hasta n - 1
+    SI catalogo[i].precio + catalogo[j].precio = valor
+      RETORNAR [catalogo[i], catalogo[j]]
+RETORNAR null
+```
+
+### Optimización con `Map`
+
+La versión optimizada conserva en un `Map` cada precio ya visto y el producto
+que lo tiene. Para cada producto calcula el complemento (`valor - precio`) y
+consulta si ese precio apareció antes. La consulta se hace antes de guardar el
+producto actual, así nunca se empareja un producto consigo mismo.
+
+Para `n` productos, cada uno genera como máximo una consulta y una inserción en
+el mapa. El tiempo esperado es **O(n)** y el espacio es **O(d)**, donde `d` es
+la cantidad de precios distintos guardados, hasta O(n). El par devuelto ocupa
+O(1) espacio. Si no hay combinación, se recorren todos los productos; si la hay,
+la búsqueda se detiene al encontrarla.
+
+### Traza optimizada para 87.000
+
+Se procesa el catálogo en su orden original. El mapa mostrado es el contenido
+antes de avanzar a la siguiente fila:
+
+| Paso | Producto y precio | Complemento buscado | ¿Está en el `Map`? | Acción |
+|---:|---|---:|---|---|
+| 1 | Origen Nariño 250 g — 26.000 | 61.000 | No | Guardar `26.000 → Origen Nariño 250 g`. |
+| 2 | Origen Huila 500 g — 42.000 | 45.000 | No | Guardar `42.000 → Origen Huila 500 g`. |
+| 3 | Origen Sierra 500 g — 45.000 | 42.000 | Sí | Devolver Origen Huila 500 g y Origen Sierra 500 g. |
+
+La función termina en el tercer producto: `42.000 + 45.000 = 87.000`.
+
+### Verificación
+
+Se probaron los valores solicitados con el catálogo actual:
+
+| Valor | Resultado |
+|---:|---|
+| 87.000 | Origen Huila 500 g (42.000) + Origen Sierra 500 g (45.000). |
+| 61.000 | Origen Nariño 250 g (26.000) + Taza de cerámica (35.000). |
+| 1.000 | `null`, no hay combinación. |
+
