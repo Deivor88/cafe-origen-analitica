@@ -872,3 +872,60 @@ Se probaron los valores solicitados con el catálogo actual:
 | 87.000 | Origen Huila 500 g (42.000) + Origen Sierra 500 g (45.000). |
 | 61.000 | Origen Nariño 250 g (26.000) + Taza de cerámica (35.000). |
 | 1.000 | `null`, no hay combinación. |
+
+## MiniReto 11 · Ventana deslizante y dos punteros
+
+### Mejor semana de ventas
+
+Cada ventana representa `k = 7` días consecutivos. La fecha se expresa como el
+número del primer día de la ventana, contando desde el día 1 de septiembre.
+
+| Inicio | Días incluidos | Total (miles de pesos) |
+|---:|---|---:|
+| 1 | 1–7 | 3.230 |
+| 2 | 2–8 | 3.210 |
+| 3 | 3–9 | 3.090 |
+
+`mejorSemanaBruta(dias, k)` vuelve a sumar cada ventana desde cero: evalúa
+`n - k + 1` bloques de `k` días, con tiempo **O((n - k + 1)k)** (O(nk)) y
+espacio adicional **O(1)**. `mejorSemana(dias, k)` suma la ventana inicial y
+actualiza cada siguiente total sumando el día que entra y restando el que sale.
+Su tiempo es **O(n)** y su espacio adicional es **O(1)**. Ambas devuelven un
+objeto `{ total, diaInicio }` y, si hay empate, conservan el primer inicio.
+
+Con los 30 días de septiembre, las dos funciones coinciden. El máximo es
+**3.670 miles de pesos** y comienza el **día 24** (días 24–30). También se
+compararon los resultados sobre 100.000 días aleatorios con `k = 7`; coincidieron.
+En la ejecución verificada, fuerza bruta tardó **2,441 ms** y ventana deslizante
+**1,054 ms**. El método bruto realiza aproximadamente siete sumas por inicio,
+mientras que la ventana actualiza cada posición con dos operaciones; los tiempos
+son orientativos y dependen del equipo.
+
+### Par de productos más cercano al presupuesto
+
+`parMasCercano(productos, presupuesto)` ordena una copia del catálogo por precio,
+sin modificar el arreglo original, y coloca un puntero en cada extremo. Si la
+suma supera el presupuesto, baja el puntero derecho; si cabe, registra la mejor
+suma y sube el izquierdo para intentar acercarse más al límite.
+
+Traza para un presupuesto de **100.000**:
+
+| Paso | Izquierdo | Derecho | Suma | Acción |
+|---:|---|---|---:|---|
+| 1 | Filtros de papel x100 — 18.000 | Molino manual — 120.000 | 138.000 | Supera el presupuesto; mover derecho. |
+| 2 | Filtros de papel x100 — 18.000 | Prensa francesa — 95.000 | 113.000 | Supera el presupuesto; mover derecho. |
+| 3 | Filtros de papel x100 — 18.000 | Origen Huila 1 kg — 79.000 | 97.000 | Guardar como mejor par; mover izquierdo. |
+| 4 | Origen Nariño 250 g — 26.000 | Origen Huila 1 kg — 79.000 | 105.000 | Supera el presupuesto; mover derecho. |
+| 5 | Origen Nariño 250 g — 26.000 | Origen Sierra 500 g — 45.000 | 71.000 | No mejora 97.000; mover izquierdo. |
+| 6 | Taza de cerámica — 35.000 | Origen Sierra 500 g — 45.000 | 80.000 | No mejora 97.000; mover izquierdo. |
+| 7 | Origen Huila 500 g — 42.000 | Origen Sierra 500 g — 45.000 | 87.000 | No mejora 97.000; mover izquierdo. |
+
+El resultado es Filtros de papel x100 (18.000) + Origen Huila 1 kg (79.000),
+total **97.000**. Para 140.000 se obtiene Origen Sierra 500 g (45.000) +
+Prensa francesa (95.000), total **140.000**. Para 40.000 no hay pareja.
+
+La ordenación cuesta **O(n log n)** y necesita **O(n)** espacio por la copia;
+el recorrido de dos punteros cuesta **O(n)** tiempo y **O(1)** espacio
+adicional. En total, `parMasCercano` cuesta **O(n log n)** tiempo y **O(n)**
+espacio. Si los precios ya estuvieran ordenados y se pudiera evitar copiar y
+ordenar, la búsqueda sería O(n).

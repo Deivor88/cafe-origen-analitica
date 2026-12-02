@@ -19,6 +19,12 @@ promedio en días sin ventas:
 node src/verificar.js
 ```
 
+Para ejecutar el MiniReto 11 (ventana deslizante, medición y pares del catálogo):
+
+```powershell
+node src/ventana.js
+```
+
 ## Preguntas que responde
 
 - ¿Cuántas ventas y unidades se registraron, y cuánto se vendió en total?
