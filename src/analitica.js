@@ -175,7 +175,6 @@ function ventasDelDia(ventas, fecha) {
         return `No hubo ventas en la fecha ${fecha}`
 
     } else {
-        console.log("Ventas de la fecha: ", fecha);
         return nuevoArreglo
     }
 }
@@ -390,7 +389,7 @@ function primerClienteUnico(ventas){
     }
 
     for(const venta of ventas){
-        cliente = normalizarTexto(venta.cliente)
+        const cliente = normalizarTexto(venta.cliente)
         if(!cliente) continue
 
         if(frecuencias.get(cliente) === 1){
@@ -398,13 +397,6 @@ function primerClienteUnico(ventas){
         }
     } return null
 }
-
-console.log("Primer Cliente: ", primerClienteUnico(ventas))
-
-
-
-
-
 
 // const resultado = comprasPorCliente(ventas);
 //console.log(resultado);
@@ -487,7 +479,10 @@ module.exports = {
     primeraVentaInstrumentada,
     clientesRecurrentes,
     clientesRecurrentesSet,
-    comprasPorCliente
+    comprasPorCliente,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    totalCiudadUnaPasada
 };
 
 

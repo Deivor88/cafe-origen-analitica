@@ -929,3 +929,47 @@ el recorrido de dos punteros cuesta **O(n)** tiempo y **O(1)** espacio
 adicional. En total, `parMasCercano` cuesta **O(n log n)** tiempo y **O(n)**
 espacio. Si los precios ya estuvieran ordenados y se pudiera evitar copiar y
 ordenar, la búsqueda sería O(n).
+
+## MiniReto 12 · Entrega del motor v1.0
+
+Se consolidó `src/reporte.js` como punto de entrada: sin argumentos usa las
+ventas reales del Día 1 y con un entero, como `node src/reporte.js 100000`,
+genera datos sintéticos. El reporte integra resumen, ciudades, productos,
+clientes recurrentes, estrellas por ciudad, combo sugerido, cliente para cupón,
+ventas del día y semana calendario más fuerte. La consulta de ventas del día
+presenta conteo y total, y los recurrentes se limitan a una muestra para evitar
+una salida inmanejable. `README.md` quedó como guía del producto y
+`RENDIMIENTO.md` reúne la complejidad y la medición comparativa.
+
+### Comparación de entrega
+
+Se reprodujo el reporte v0.1 original del historial y se midió frente a v1.0 con
+los mismos lotes generados. Con 10.000 ventas, v0.1 tardó 12,65 ms y v1.0
+30,20 ms; con 100.000, v0.1 tardó 115,17 ms y v1.0 273,52 ms. El nuevo reporte
+hace más análisis, por eso el tiempo total sube; aun así, procesó 100.000
+registros en menos de 0,3 s en la muestra. La generación y la impresión real en
+terminal quedan fuera del cronómetro. `node src/medirReporte.js` permite repetir
+la comparación.
+
+### Resumen de los MiniRetos de la semana
+
+| MiniReto | Construcción | Estrategia aplicada |
+|---:|---|---|
+| 1 | Exploración del repositorio y estructura de los registros. | Inspeccionar campos, valores y casos borde antes de definir indicadores. |
+| 2 | Totales, unidades, venta mayor y ticket promedio. | Recorrer y acumular; proteger divisiones cuando no hay ventas válidas. |
+| 3 | Versiones con métodos de arreglo, agrupaciones y ranking. | Normalizar claves, agrupar una vez y ordenar solo las categorías para el top. |
+| 4 | Primer reporte de negocio y corrección de fallas. | Reutilizar funciones del motor; normalizar ciudades y definir el resultado del promedio vacío. |
+| 5 | Predicción de crecimiento de operaciones. | Contar visitas/comparaciones y extrapolar desde el orden de crecimiento. |
+| 6 | Traza y costo de clientes recurrentes por pares. | Hacer visible el trabajo repetido de los ciclos y de `includes`. |
+| 7 | Comparación de agregación encadenada y de una pasada. | Cambiar arreglos intermedios por acumuladores cuando el resultado lo permite. |
+| 8 | Inventario de complejidad y rendimiento. | Medir sobre datos generados, separar generación del cronómetro y documentar riesgos. |
+| 9 | Recurrentes aptos para 100.000 ventas. | Contar con `Map` o `Set` en tiempo esperado O(n), evitando comparar cada par. |
+| 10 | Búsqueda de combo de precio exacto. | Guardar complementos en `Map` para bajar de O(n²) a O(n) esperado. |
+| 11 | Mejor semana y par de productos bajo presupuesto. | Ventana deslizante para actualizar semanas en O(n); ordenar y usar dos punteros para el catálogo. |
+| 12 | Reporte integrado v1.0, ejecución por CLI y documentación de entrega. | Componer análisis optimizados, limitar la salida para lotes grandes y comparar ambas versiones en la misma entrada. |
+
+La estrategia común fue empezar por una versión comprensible, reconocer el
+trabajo que se repite, elegir una estructura o patrón que lo evite y verificar
+el resultado contra una referencia antes de registrar su complejidad y
+rendimiento. Las mediciones dependen del equipo y de los datos generados; no son
+garantías universales.

@@ -1,6 +1,8 @@
 const { ventas } = require('./datos');
 const analitica = require('./analitica')
 const generador = require('./generador')
+const assert = require('node:assert/strict');
+const reporte = require('./reporte');
 
 
 
@@ -127,3 +129,21 @@ const intercambio = [
 
 console.log("\nIntercambio entre tiempo y memoria:");
 console.table(intercambio);
+
+assert.equal(analitica.primerClienteUnico(ventas), 'c04');
+assert.equal(
+  analitica.productoEstrellaPorCiudad(ventas).bogota.producto,
+  'origen narino 250 g'
+);
+assert.deepEqual(reporte.calcularMejorSemana(ventas), {
+  total: 985000,
+  diaInicio: 1,
+  fechaInicio: '2026-09-01',
+  fechaFin: '2026-09-07',
+});
+assert.match(reporte.generarReporte(ventas), /REPORTE DE ANALÍTICA v1\.0/);
+assert.equal(reporte.calcularMejorSemana([]), null);
+assert.equal(reporte.generarReporte([]).includes('Sin ventas'), true);
+assert.equal(reporte.obtenerVentas(['10']).length, 10);
+assert.throws(() => reporte.obtenerVentas(['no-numero']), /entero no negativo/);
+console.log('MiniReto 12 - análisis y selección de datos: OK');

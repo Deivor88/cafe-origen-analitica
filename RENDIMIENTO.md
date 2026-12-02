@@ -2,10 +2,12 @@
 
 ## Alcance y método
 
-El inventario cubre las funciones definidas en `src/analitica.js`: las funciones
-base del motor, las instrumentadas, `clientesRecurrentes` y las dos versiones de
-total por ciudad. Las funciones de presentación de `reporte.js` no forman parte
-del motor.
+El inventario cubre las funciones de analítica usadas por el reporte, las
+estrategias de catálogo y ventana, y la composición del reporte v1.0. También
+conserva las versiones de fuerza bruta y las instrumentadas para comparación;
+el reporte final no llama a la búsqueda cuadrática de clientes recurrentes. Se
+excluyen los envoltorios de demostración y cronometraje, que no participan en el
+reporte de producción.
 
 Se generó un único conjunto de 10.000 ventas con `generarVentas(10000)`. Se midió
 cada función sobre ese conjunto, después de una ejecución de calentamiento; el
@@ -49,6 +51,22 @@ cuando se expresa la complejidad respecto de `n`.
 | `clientesRecurrentes` | Encuentra clientes que aparecen en más de una venta. | O(n³) peor caso; O(n²) en el patrón medido | O(n) | Compara todos los pares y, cuando coinciden, `includes` puede recorrer la lista acumulada de recurrentes. | 581,144 ms; hasta 49.995.000 comparaciones de pares, más las búsquedas de `includes`. |
 | `totalCiudadCadena` | Normaliza, filtra y suma ventas de una ciudad mediante métodos encadenados. | O(n) | O(n) | Hace cuatro recorridos de etapas lineales y crea tres arreglos; el primero también copia los objetos de venta. | 9,944 ms; 10.000 ventas y cuatro etapas de recorrido. |
 | `totalCiudadUnaPasada` | Suma las ventas de una ciudad durante un único recorrido. | O(n) | O(1) respecto de `n` | Examina cada venta, compara su ciudad normalizada y actualiza un acumulador. | 7,731 ms; 10.000 visitas y ningún arreglo nuevo. |
+| `clientesRecurrentesSet` | Devuelve clientes que aparecen más de una vez con dos conjuntos. | O(n) esperado | O(c + r), hasta O(n) | Registra clientes vistos y recurrentes sin comparar pares. | Comprobada con los datos del proyecto y 5.000 ventas generadas. |
+| `comprasPorCliente` | Cuenta compras por cliente y devuelve los recurrentes. | O(n + c), esperado O(n) | O(c + r), hasta O(n) | Un mapa acumula los conteos; una segunda pasada por las c claves crea el resultado. | Aproximadamente 17 ms con 100.000 ventas en una muestra previa. |
+| `primerClienteUnico` | Encuentra el primer cliente con una sola compra. | O(n + c), esperado O(n) | O(c), hasta O(n) | Cuenta frecuencias en un mapa y recorre las ventas en orden para seleccionar el primero. | Se ejecuta como parte del reporte v1.0. |
+| `productoEstrellaPorCiudad` | Busca el producto con más apariciones en cada ciudad. | O(n + q + u), esperado O(n) | O(q + u), hasta O(n) | Cuenta combinaciones ciudad-producto y selecciona el máximo por ciudad. | Se ejecuta como parte del reporte v1.0. |
+| `comboRegalo` | Busca dos productos que sumen exactamente el presupuesto con fuerza bruta. | O(p²) | O(1) sin contar el par devuelto | Compara cada par de productos distintos. | Catálogo de 8 productos. |
+| `comboRegaloMap` | Busca una pareja de precio exacto mediante complemento en un mapa. | O(p) esperado | O(p) | Hace una búsqueda e inserción por producto, sin ordenar. | Catálogo de 8 productos. |
+| `parMasCercano` | Maximiza el precio de dos productos sin superar el presupuesto. | O(p log p) | O(p) | Ordena una copia del catálogo y recorre los extremos con dos punteros. | Probada con presupuestos de 100.000, 140.000 y 40.000. |
+| `mejorSemanaBruta` | Suma cada ventana de k días desde cero. | O((d - k + 1)k) | O(1) | Repite la suma de cada bloque consecutivo. | Coincide con la versión deslizante para septiembre y 100.000 días. |
+| `mejorSemana` | Busca el máximo total de k días con ventana deslizante. | O(d) | O(1) | Suma la primera ventana y actualiza cada avance con el día que entra y sale. | Coincide con fuerza bruta para septiembre y 100.000 días. |
+| `validarVentana` | Verifica que los días sean un arreglo y que k sea válido. | O(1) | O(1) | Comprueba tipo, rango y entero sin recorrer los datos. | Se ejecuta al llamar cada función de semana. |
+| `calcularMejorSemana` | Agrega ventas por fecha y selecciona la mejor semana calendario. | O(n + d) | O(d) | Agrupa ingresos por fecha, completa días sin ventas y llama a `mejorSemana`. | Se ejecuta como parte del reporte v1.0. |
+| `nombresOriginalesPorCampo` | Conserva nombres de presentación para claves normalizadas. | O(n + v) | O(v) | Agrupa primero los valores originales distintos y luego normaliza cada uno. | Se ejecuta como parte del reporte v1.0. |
+| `lineasDiccionario` | Formatea categorías y sus valores para el reporte. | O(v) | O(v) | Recorre las categorías y crea una línea por cada una. | Se ejecuta como parte del reporte v1.0. |
+| `formatoPesos` | Formatea un valor monetario para la consola en COP. | O(L) | O(L) | Produce una cadena proporcional a la cantidad de dígitos del valor. | Se usa al renderizar los indicadores. |
+| `generarReporte` | Integra los indicadores, recomendaciones y ventanas en una salida textual. | O(n + p log p + d), esperado | O(n + d), incluye agrupaciones, ventas filtradas y salida | Combina recorridos lineales, ordenamiento del ranking y el análisis semanal. | Comparación total v0.1/v1.0 abajo. |
+| `obtenerVentas` | Selecciona datos reales o genera n ventas desde la CLI. | O(1) sin argumento; O(n) al generar | O(1) sin argumento; O(n) al generar | Valida el argumento y, si existe, crea el arreglo sintético. | Generación excluida del cronómetro del reporte. |
 
 Los tiempos de `valorVenta`, `normalizarTexto` y `primeraVentaInstrumentada`
 corresponden a una llamada auxiliar; no significan que esas funciones por sí
@@ -89,21 +107,46 @@ caso puede ser mucho más lento.
 | `clientesRecurrentes` | 581,144 ms con 10.000; 1 min 27,368 s con 100.000 en la medición del MiniReto 6 | Aproximadamente 1 h 37 min–2 h 26 min si se mantiene el crecimiento cuadrático observado. Una extrapolación cúbica desde 10.000 daría cerca de 6,7 días. | No hay una cota práctica segura con `includes`; el peor caso es O(n³). Las cifras son ilustrativas y dependen mucho del patrón de clientes. |
 | `totalCiudadCadena` | 9,944 ms | 0,994 s | O(n), escala lineal; conserva arreglos intermedios O(n). |
 | `totalCiudadUnaPasada` | 7,731 ms | 0,773 s | O(n), escala lineal y espacio adicional O(1). |
-| Reporte general de `reporte.js` (cálculos, sin imprimir) | 26,391 ms | Aproximadamente 2,64 s | Se midió la secuencia de indicadores del reporte con la misma muestra; escala aproximadamente lineal con las cuatro ciudades y cinco productos del generador. |
+| Reporte v0.1 completo | 12,65 ms con 10.000; 115,17 ms con 100.000 | No extrapolado | Medición comparable del reporte y formato, sin generación ni salida real a terminal; ver sección v0.1 vs v1.0. |
+| Reporte v1.0 completo | 30,20 ms con 10.000; 273,52 ms con 100.000 | No extrapolado | Incluye análisis adicionales de clientes, estrellas, cupón, combo y semana; ver sección v0.1 vs v1.0. |
 
-Para el reporte general, la prueba incluyó resumen, ticket, venta mayor,
-agrupaciones, top 3 y dos consultas de fecha. La estimación no incluye el coste
-de `console.log`, el formato completo de la salida ni la generación de un millón
-de ventas. El tiempo real de una ejecución completa dependerá también de la
-memoria disponible y del volumen que se imprima.
+La salida a terminal y la generación de ventas no se incluyen en estas
+mediciones. El tiempo real de una ejecución depende también del equipo y de la
+terminal.
+
+## Comparación total del reporte v0.1 y v1.0
+
+`src/medirReporte.js` reproduce las operaciones del reporte v0.1 registrado en
+el historial del repositorio y las compara con `generarReporte` de v1.0. Para
+cada tamaño se genera un solo conjunto de datos y ambas versiones procesan
+exactamente las mismas ventas. Se excluye la generación; se incluyen los cálculos
+y el formato en memoria, pero no la escritura a la terminal. Se realizan dos
+calentamientos y se informa la mediana de siete ejecuciones con Node.js
+v26.13.0.
+
+| Ventas | v0.1 | v1.0 | Relación v1.0 / v0.1 |
+|---:|---:|---:|---:|
+| 10.000 | 12,65 ms | 30,20 ms | 2,39x |
+| 100.000 | 115,17 ms | 273,52 ms | 2,38x |
+
+El reporte v1.0 ejecuta más análisis que v0.1, por lo que su tiempo total es
+mayor; la medición no representa una regresión al hacer el mismo trabajo. Aun
+con las secciones nuevas, el reporte analizó 100.000 ventas en menos de 0,3 s
+en esta muestra. La mejora algorítmica se ve en las operaciones añadidas: los
+clientes recurrentes se obtienen con mapa/conteos en O(n), el combo exacto con
+`Map` en O(p) y la mejor semana con ventana deslizante en O(d), en lugar de
+comparar todos los pares o volver a sumar cada ventana. Ejecuta
+`node src/medirReporte.js` para repetir la comparación; los tiempos son
+orientativos.
 
 ## Riesgos
 
 Ordenados de mayor a menor riesgo al aumentar los datos:
 
-1. **`clientesRecurrentes` — riesgo muy alto.** El doble ciclo compara O(n²)
-   pares y cada `includes` puede revisar hasta O(n) clientes. El peor caso es
-   O(n³), además de guardar una lista O(n). Es el crecimiento más peligroso.
+1. **`clientesRecurrentes` heredado — riesgo muy alto si se invoca.** El doble
+   ciclo compara O(n²) pares y cada `includes` puede revisar hasta O(n) clientes.
+   El peor caso es O(n³). Se conserva para la comparación didáctica, pero v1.0
+   utiliza `comprasPorCliente` y no llama esta implementación.
 2. **`topProductosPorValor` — alto si aumenta la variedad de productos.** Debe
    ordenar `p` productos distintos, O(n + p log p), y guardar sus acumulados y
    entradas, O(p). El generador actual solo produce cinco productos, pero el
@@ -125,19 +168,15 @@ El criterio combina el orden de crecimiento temporal, el almacenamiento
 adicional y el comportamiento medido. Un tiempo corto con 10.000 registros no
 quita riesgo a una función cuyo peor caso crece cúbicamente.
 
-## Plan de optimización
+## Decisiones de optimización
 
-La prioridad es `clientesRecurrentes`. Hoy repite dos trabajos: vuelve a comparar
-los mismos pares de ventas en los ciclos anidados y, cuando encuentra clientes
-iguales, busca con `includes` en la lista de recurrentes, que puede ser cada vez
-más larga.
-
-La mejora propuesta, todavía **sin implementar**, es guardar en un `Map` cuántas
-veces aparece cada identificador de cliente durante un único recorrido.
-Después se seleccionan los identificadores con conteo mayor que uno. El mapa
-conserva la información ya calculada y evita volver a comparar pares y buscar
-repetidamente en un arreglo. El tiempo esperado pasaría a O(n) y el espacio
-sería O(c), donde `c` es la cantidad de clientes distintos.
+La fuerza bruta de clientes recurrentes se reemplazó en el reporte por conteos
+con `Map` (`comprasPorCliente`), con tiempo esperado O(n) y espacio O(c). Para
+la semana se eligió ventana deslizante, que evita recalcular k días por cada
+posición. Para el par de catálogo se ordena una copia y se ajustan dos punteros;
+la ordenación cuesta O(p log p), pero evita evaluar todos los pares. Las
+versiones de fuerza bruta permanecen disponibles para contrastar resultados y
+complejidad.
 
 ## Revisión por un compañero
 
